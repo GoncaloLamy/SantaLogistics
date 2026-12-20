@@ -10,13 +10,16 @@ const giftSchema = new mongoose.Schema(
     type: {
       type: String,
       required: true,
-      enum: ['toy', 'book', 'candy'],
-      unique: true,
+      trim: true,
     },
     availableStock: {
       type: Number,
       required: true,
       min: 0,
+      validate: {
+        validator: Number.isInteger,
+        message: 'availableStock must be a whole number',
+      },
     },
   },
   {
@@ -30,5 +33,7 @@ const giftSchema = new mongoose.Schema(
     },
   }
 );
+
+giftSchema.index({ name: 1, type: 1 }, { unique: true });
 
 module.exports = mongoose.models.Gift || mongoose.model('Gift', giftSchema);

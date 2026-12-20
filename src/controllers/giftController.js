@@ -10,4 +10,9 @@ async function getGiftById(req, res) {
   res.status(200).json(gift);
 }
 
-module.exports = { getGifts, getGiftById };
+async function createGift(req, res) {
+  const gift = await giftService.createGift(req.body);
+  res.status(201).json(gift);
+}
+
+module.exports = { getGifts, getGiftById, createGift };

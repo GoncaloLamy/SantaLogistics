@@ -8,4 +8,12 @@ function findById(id) {
   return Gift.findById(id);
 }
 
-module.exports = { findAll, findById };
+function findByNameAndType(name, type) {
+  return Gift.findOne({ name, type });
+}
+
+function create(gift) {
+  return Gift.create(gift);
+}
+
+module.exports = { findAll, findById, findByNameAndType, create };

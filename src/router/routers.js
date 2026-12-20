@@ -16,5 +16,10 @@ routers.get('/api/elfs', elfController.getElfs);
 routers.get('/api/elfs/:id', elfController.getElfById);
 routers.get('/api/orders', orderController.getOrders);
 routers.get('/api/orders/:id', orderController.getOrderById);
+routers.post('/api/gifts', giftController.createGift);
+routers.post('/api/orders', orderController.createOrder);
+routers.post('/api/reservations', orderController.reserveOrder);
+routers.patch('/api/orders/:id/status', orderController.changeOrderStatus);
+routers.post('/api/orders/:id/status', orderController.changeOrderStatus);
 
 module.exports = routers;

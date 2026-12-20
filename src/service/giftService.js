@@ -1,16 +1,12 @@
 const giftRepository = require('../repository/giftRepository');
-const mongoose = require('mongoose');
+const validators = require('./validators');
 
 function getAllGifts() {
   return giftRepository.findAll();
 }
 
 async function getGiftById(id) {
-  if (!mongoose.isObjectIdOrHexString(id)) {
-    const error = new Error('Invalid gift id');
-    error.status = 400;
-    throw error;
-  }
+  validators.validateGiftId(id);
 
   const gift = await giftRepository.findById(id);
   if (!gift) {
@@ -22,4 +18,26 @@ async function getGiftById(id) {
   return gift;
 }
 
-module.exports = { getAllGifts, getGiftById };
+async function createGift(giftInput) {
+  const { name, type, availableStock } = validators.validateGiftInput(giftInput);
+
+  const existingGift = await giftRepository.findByNameAndType(name, type);
+  if (existingGift) {
+    const error = new Error('Gift already exists');
+    error.status = 409;
+    throw error;
+  }
+
+  try {
+    return await giftRepository.create({ name, type, availableStock });
+  } catch (error) {
+    if (error && error.code === 11000) {
+      const duplicateError = new Error('Gift already exists');
+      duplicateError.status = 409;
+      throw duplicateError;
+    }
+    throw error;
+  }
+}
+
+module.exports = { getAllGifts, getGiftById, createGift };
