@@ -5,4 +5,9 @@ async function getGifts(req, res) {
   res.status(200).json(gifts);
 }
 
-module.exports = { getGifts };
+async function getGiftById(req, res) {
+  const gift = await giftService.getGiftById(req.params.id);
+  res.status(200).json(gift);
+}
+
+module.exports = { getGifts, getGiftById };

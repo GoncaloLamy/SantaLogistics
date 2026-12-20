@@ -5,4 +5,9 @@ async function getElfs(req, res) {
   res.status(200).json(elfs);
 }
 
-module.exports = { getElfs };
+async function getElfById(req, res) {
+  const elf = await elfService.getElfById(req.params.id);
+  res.status(200).json(elf);
+}
+
+module.exports = { getElfs, getElfById };
