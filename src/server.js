@@ -1,12 +1,20 @@
-require('dotenv').config();
+const path = require('path');
+const { parsed: env } = require('dotenv').config({
+  path: path.resolve(__dirname, '../.env'),
+  override: true,
+});
 
 const mongoose = require('mongoose');
 const app = require('./app');
 
-const port = process.env.PORT || 3000;
+const port = env && env.PORT;
+if (!port) {
+  throw new Error('PORT must be set in the project .env file');
+}
+
 const mongoUri =
-  process.env.MONGO_URI ||
-  process.env.MONGODB_URI ||
+  env && env.MONGO_URI ||
+  env && env.MONGODB_URI ||
   'mongodb://127.0.0.1:27017/santalogistics';
 
 async function startServer() {
