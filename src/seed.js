@@ -40,15 +40,8 @@ async function seedGifts() {
 
   try {
     await mongoose.connect(mongoUri);
-    await Promise.all(
-      gifts.map(({ type, ...gift }) =>
-        Gift.findOneAndUpdate(
-          { type },
-          { $set: { ...gift, type }, $unset: { status: '' } },
-          { upsert: true, returnDocument: 'after', runValidators: true }
-        )
-      )
-    );
+    await Gift.deleteMany({});
+    await Gift.insertMany(gifts);
     await Promise.all(
       elfs.map((elf) =>
         Elf.findOneAndUpdate(

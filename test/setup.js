@@ -36,7 +36,7 @@ beforeAll(async () => {
     gifts.map((gift) =>
       Gift.findOneAndUpdate(
         { type: gift.type },
-        { $setOnInsert: gift, $unset: { status: '' } },
+        { $setOnInsert: gift },
         { upsert: true, runValidators: true }
       )
     )
