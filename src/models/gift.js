@@ -13,15 +13,6 @@ const giftSchema = new mongoose.Schema(
       enum: ['toy', 'book', 'candy'],
       unique: true,
     },
-    status: {
-      type: String,
-      enum: ['taken', 'not taken'],
-      default: 'not taken',
-    },
-    elfId: {
-      type: String,
-      default: null,
-    },
     availableStock: {
       type: Number,
       required: true,
