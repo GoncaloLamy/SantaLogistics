@@ -6,29 +6,30 @@ require('dotenv').config({
 
 const mongoose = require('mongoose');
 const Gift = require('./models/gift');
+const Elf = require('./models/elf');
 
 const gifts = [
   {
     name: 'Teddy Bear',
     type: 'toy',
-    status: 'not taken',
-    elfId: null,
     availableStock: 10,
   },
   {
     name: 'Storybook',
     type: 'book',
-    status: 'not taken',
-    elfId: null,
     availableStock: 10,
   },
   {
     name: 'Candy Cane',
     type: 'candy',
-    status: 'not taken',
-    elfId: null,
     availableStock: 10,
   },
+];
+
+const elfs = [
+  { name: 'Bernard', status: 'free' },
+  { name: 'Jingle', status: 'free' },
+  { name: 'Snowflake', status: 'busy' },
 ];
 
 async function seedGifts() {
@@ -43,12 +44,21 @@ async function seedGifts() {
       gifts.map(({ type, ...gift }) =>
         Gift.findOneAndUpdate(
           { type },
-          { $set: { ...gift, type } },
+          { $set: { ...gift, type }, $unset: { status: '' } },
           { upsert: true, returnDocument: 'after', runValidators: true }
         )
       )
     );
-    console.log('Seeded 3 gifts');
+    await Promise.all(
+      elfs.map((elf) =>
+        Elf.findOneAndUpdate(
+          { name: elf.name },
+          { $set: elf },
+          { upsert: true, returnDocument: 'after', runValidators: true }
+        )
+      )
+    );
+    console.log('Seeded 3 gifts and 3 elfs');
   } catch (error) {
     console.error(`Gift seeding failed: ${error.message}`);
     process.exitCode = 1;
