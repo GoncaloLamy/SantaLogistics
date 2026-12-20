@@ -7,6 +7,7 @@ require('dotenv').config({
 const mongoose = require('mongoose');
 const Gift = require('./models/gift');
 const Elf = require('./models/elf');
+const Order = require('./models/order');
 
 const gifts = [
   {
@@ -41,7 +42,14 @@ async function seedGifts() {
   try {
     await mongoose.connect(mongoUri);
     await Gift.deleteMany({});
-    await Gift.insertMany(gifts);
+    const seededGifts = await Gift.insertMany(gifts);
+    const orders = [
+      { childName: 'Emma', giftId: seededGifts[0]._id, status: 'pending' },
+      { childName: 'Oliver', giftId: seededGifts[1]._id, status: 'reserved' },
+      { childName: 'Lucas', giftId: seededGifts[2]._id, status: 'packed' },
+    ];
+    await Order.deleteMany({});
+    await Order.insertMany(orders);
     await Promise.all(
       elfs.map((elf) =>
         Elf.findOneAndUpdate(
@@ -51,7 +59,7 @@ async function seedGifts() {
         )
       )
     );
-    console.log('Seeded 3 gifts and 3 elfs');
+    console.log('Seeded 3 gifts, 3 orders and 3 elfs');
   } catch (error) {
     console.error(`Gift seeding failed: ${error.message}`);
     process.exitCode = 1;

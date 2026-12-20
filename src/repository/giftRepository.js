@@ -4,4 +4,8 @@ function findAll() {
   return Gift.find().sort({ name: 1 });
 }
 
-module.exports = { findAll };
+function findById(id) {
+  return Gift.findById(id);
+}
+
+module.exports = { findAll, findById };
