@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Santa Logistics - Gifts</title>
+    <link rel="stylesheet" href="/style.css">
+  </head>
+  <body>
+    <main class="container">
+      <a href="/">Back to start</a>
+      <h1>Create a gift</h1>
+
+      <form id="gift-form">
+        <label for="name">Name</label>
+        <input id="name" name="name" type="text" required>
+
+        <label for="type">Type</label>
+        <input id="type" name="type" type="text" required>
+
+        <label for="availableStock">Available stock</label>
+        <input
+          id="availableStock"
+          name="availableStock"
+          type="number"
+          min="0"
+          step="1"
+          required
+        >
+
+        <button type="submit">create</button>
+        <p id="form-message" role="status" aria-live="polite"></p>
+      </form>
+
+      <section>
+        <h2>Gifts</h2>
+        <ul id="gift-list"></ul>
+      </section>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
