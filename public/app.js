@@ -25,6 +25,10 @@ async function loadGifts() {
 
     giftList.replaceChildren();
     for (const gift of gifts) {
+      if (gift.availableStock <= 0) {
+        continue;
+      }
+
       const item = document.createElement('li');
       const name = document.createElement('strong');
       name.textContent = gift.name;

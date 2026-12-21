@@ -8,13 +8,16 @@ const app = express();
 app.use(express.json());
 const publicDirectory = path.join(__dirname, '../public');
 
-app.get('/api/gifts', (req, res, next) => {
-  const accept = req.headers.accept || '';
-  if (accept.includes('text/html')) {
-    res.sendFile(path.join(publicDirectory, 'gifts.html'));
-    return;
-  }
-  next();
+app.get('/orders', (req, res) => {
+  res.sendFile(path.join(publicDirectory, 'orders.html'));
+});
+
+app.get('/gifts', (req, res) => {
+  res.sendFile(path.join(publicDirectory, 'gifts.html'));
+});
+
+app.get('/reservations', (req, res) => {
+  res.sendFile(path.join(publicDirectory, 'reservations.html'));
 });
 
 app.use(express.static(publicDirectory));

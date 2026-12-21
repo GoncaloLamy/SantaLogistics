@@ -8,4 +8,12 @@ function findById(id) {
   return Elf.findById(id);
 }
 
-module.exports = { findAll, findById };
+function changeStatus(elfId, currentStatus, status) {
+  return Elf.findOneAndUpdate(
+    { _id: elfId, status: currentStatus },
+    { $set: { status } },
+    { returnDocument: 'after', runValidators: true }
+  );
+}
+
+module.exports = { findAll, findById, changeStatus };

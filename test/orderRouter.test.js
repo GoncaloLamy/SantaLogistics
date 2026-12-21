@@ -56,4 +56,13 @@ describe('SantaLogistics orders API', () => {
     await expect(order.validate()).resolves.toBeUndefined();
     expect(order.assignedTo.toString()).toBe(elfId.toString());
   });
+
+  it('afviser reservation uden nisse-id', async () => {
+    const res = await request(app)
+      .post('/api/reservations')
+      .send({ orderId: 'test-id' });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBeTruthy();
+  });
 });
