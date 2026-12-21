@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Santa Logistics - Reservations</title>
+    <link rel="stylesheet" href="/style.css">
+  </head>
+  <body>
+    <main class="container">
+      <nav class="page-navigation" aria-label="Main navigation">
+        <a href="/">Home</a>
+        <a href="/orders">Orders</a>
+        <a href="/gifts">Gifts</a>
+      </nav>
+      <h1>Assign an elf</h1>
+      <p>Select a pending order and an available elf to reserve it.</p>
+
+      <form id="reservation-form">
+        <label for="reservation-order">Pending order</label>
+        <select id="reservation-order" name="orderId" required>
+          <option value="">Loading pending orders...</option>
+        </select>
+
+        <label for="reservation-elf">Elf</label>
+        <select id="reservation-elf" name="elfId" required>
+          <option value="">Loading elves...</option>
+        </select>
+
+        <button type="submit">Reserve order</button>
+        <p id="reservation-message" role="status" aria-live="polite"></p>
+      </form>
+    </main>
+    <script src="/reservations.js"></script>
+  </body>
+</html>

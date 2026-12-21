@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Santa Logistics - Orders</title>
+    <link rel="stylesheet" href="/style.css">
+  </head>
+  <body>
+    <main class="container order-page">
+      <nav class="page-navigation" aria-label="Main navigation">
+        <a href="/">Home</a>
+        <a href="/gifts">Gifts</a>
+        <a href="/reservations">Reservations</a>
+      </nav>
+      <h1>Orders</h1>
+
+      <section>
+        <h2>Create an order</h2>
+        <form id="order-form">
+          <label for="child-name">Child name</label>
+          <input id="child-name" name="childName" type="text" required>
+
+          <label for="gift-id">Gift</label>
+          <select id="gift-id" name="giftId" required>
+            <option value="">Loading gifts...</option>
+          </select>
+
+          <button type="submit">Create order</button>
+        </form>
+      </section>
+
+      <p id="order-message" role="status" aria-live="polite"></p>
+
+      <section class="board" aria-label="Order status board">
+        <section class="board-column">
+          <h2>Pending</h2>
+          <div id="pending-orders" class="order-list"></div>
+        </section>
+        <section class="board-column">
+          <h2>Reserved</h2>
+          <div id="reserved-orders" class="order-list"></div>
+        </section>
+        <section class="board-column">
+          <h2>Packed</h2>
+          <div id="packed-orders" class="order-list"></div>
+        </section>
+      </section>
+    </main>
+    <script src="/orders.js"></script>
+  </body>
+</html>

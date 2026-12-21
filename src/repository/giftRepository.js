@@ -16,4 +16,23 @@ function create(gift) {
   return Gift.create(gift);
 }
 
-module.exports = { findAll, findById, findByNameAndType, create };
+function decrementStock(giftId) {
+  return Gift.findOneAndUpdate(
+    { _id: giftId, availableStock: { $gt: 0 } },
+    { $inc: { availableStock: -1 } },
+    { new: true, runValidators: true }
+  );
+}
+
+function restoreStock(giftId) {
+  return Gift.findByIdAndUpdate(giftId, { $inc: { availableStock: 1 } });
+}
+
+module.exports = {
+  findAll,
+  findById,
+  findByNameAndType,
+  create,
+  decrementStock,
+  restoreStock,
+};

@@ -1,31 +1,39 @@
 const Order = require('../models/order');
 
+function populateOrder(query) {
+  return query.populate('giftId', 'name').populate('assignedTo', 'name');
+}
+
 function findAll() {
-  return Order.find().populate('giftId', 'name').sort({ createdAt: 1 });
+  return populateOrder(Order.find()).sort({ createdAt: 1 });
 }
 
 function findById(id) {
-  return Order.findById(id).populate('giftId', 'name');
+  return populateOrder(Order.findById(id));
 }
 
 function create(order) {
   return Order.create(order);
 }
 
-function assignElf(orderId, elfId) {
-  return Order.findOneAndUpdate(
-    { _id: orderId, assignedTo: null },
-    { $set: { assignedTo: elfId } },
-    { new: true, runValidators: true }
-  ).populate('giftId', 'name');
+function reserve(orderId, elfId) {
+  return populateOrder(
+    Order.findOneAndUpdate(
+      { _id: orderId, assignedTo: null, status: 'pending' },
+      { $set: { assignedTo: elfId, status: 'reserved' } },
+      { new: true, runValidators: true }
+    )
+  );
 }
 
 function changeStatus(orderId, currentStatus, status) {
-  return Order.findOneAndUpdate(
-    { _id: orderId, assignedTo: { $ne: null }, status: currentStatus },
-    { $set: { status } },
-    { new: true, runValidators: true }
-  ).populate('giftId', 'name');
+  return populateOrder(
+    Order.findOneAndUpdate(
+      { _id: orderId, assignedTo: { $ne: null }, status: currentStatus },
+      { $set: { status } },
+      { new: true, runValidators: true }
+    )
+  );
 }
 
-module.exports = { findAll, findById, create, assignElf, changeStatus };
+module.exports = { findAll, findById, create, reserve, changeStatus };

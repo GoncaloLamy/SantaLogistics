@@ -18,6 +18,10 @@ body {
   box-shadow: 0 2px 10px rgba(23, 43, 77, 0.12);
 }
 
+.order-page {
+  max-width: 1200px;
+}
+
 form {
   display: grid;
   gap: 8px;
@@ -25,9 +29,14 @@ form {
 }
 
 input,
+select,
 button {
   padding: 10px;
   font-size: 16px;
+}
+
+select {
+  background: #ffffff;
 }
 
 button {
@@ -43,6 +52,21 @@ button:hover {
   background: #a61f1f;
 }
 
+.button-link {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 10px;
+  border-radius: 4px;
+  background: #c62828;
+  color: #ffffff;
+  text-align: center;
+  text-decoration: none;
+}
+
+.button-link:hover {
+  background: #a61f1f;
+}
+
 .primary-link {
   display: inline-block;
   margin-top: 16px;
@@ -51,6 +75,18 @@ button:hover {
   background: #c62828;
   color: #ffffff;
   text-decoration: none;
+}
+
+.home-navigation,
+.page-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.page-navigation a {
+  color: #172b4d;
 }
 
 #form-message {
@@ -74,4 +110,61 @@ button:hover {
 #gift-list li {
   padding: 12px;
   border-bottom: 1px solid #dfe3e8;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.board-column {
+  min-width: 0;
+  padding: 16px;
+  border-radius: 8px;
+  background: #eef1f5;
+}
+
+.board-column h2 {
+  margin-top: 0;
+}
+
+.order-card {
+  margin-bottom: 12px;
+  padding: 14px;
+  border-radius: 6px;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(23, 43, 77, 0.1);
+}
+
+.order-card h3 {
+  margin: 0 0 8px;
+}
+
+.order-card p {
+  margin: 6px 0;
+}
+
+.order-card select,
+.order-card button {
+  width: 100%;
+}
+
+#order-message {
+  min-height: 24px;
+}
+
+#order-message.error {
+  color: #b00020;
+}
+
+#order-message.success {
+  color: #087830;
+}
+
+@media (max-width: 760px) {
+  .board {
+    grid-template-columns: 1fr;
+  }
 }
