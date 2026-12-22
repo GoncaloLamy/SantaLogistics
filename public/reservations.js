@@ -2,6 +2,11 @@ const reservationForm = document.getElementById('reservation-form');
 const orderSelect = document.getElementById('reservation-order');
 const elfSelect = document.getElementById('reservation-elf');
 const reservationMessage = document.getElementById('reservation-message');
+const role = sessionStorage.getItem('santaRole');
+
+if (role !== 'admin') {
+  window.location.replace('/');
+}
 
 function setMessage(message, type = '') {
   reservationMessage.textContent = message;
@@ -9,7 +14,9 @@ function setMessage(message, type = '') {
 }
 
 async function requestJson(url, options) {
-  const response = await fetch(url, options);
+  const headers = { ...(options && options.headers ? options.headers : {}) };
+  headers['x-pin'] = sessionStorage.getItem('santaPin') || '';
+  const response = await fetch(url, { ...options, headers });
   const result = await response.json();
 
   if (!response.ok) {
@@ -86,5 +93,7 @@ async function reserveOrder(event) {
   }
 }
 
-reservationForm.addEventListener('submit', reserveOrder);
-loadReservationOptions();
+if (role === 'admin') {
+  reservationForm.addEventListener('submit', reserveOrder);
+  loadReservationOptions();
+}

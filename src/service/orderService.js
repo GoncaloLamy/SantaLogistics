@@ -12,18 +12,35 @@ function toOrderResponse(order) {
         name: order.assignedTo.name,
       }
     : null;
+  const gifts = order.giftIds.map((gift) => ({
+    id: gift._id.toString(),
+    name: gift.name,
+  }));
 
   return {
     id: order._id.toString(),
     childName: order.childName,
-    gift: {
-      id: order.giftId._id.toString(),
-      name: order.giftId.name,
-    },
+    gifts,
     assignedTo: order.assignedTo
       ? (order.assignedTo._id || order.assignedTo).toString()
       : null,
     elf,
+    status: order.status,
+    createdAt: order.createdAt,
+  };
+}
+
+function toGuestOrderResponse(order) {
+  validators.validateStoredOrder(order);
+  const gifts = order.giftIds.map((gift) => ({
+    id: gift._id.toString(),
+    name: gift.name,
+  }));
+
+  return {
+    id: order._id.toString(),
+    childName: order.childName,
+    gifts,
     status: order.status,
     createdAt: order.createdAt,
   };
@@ -38,12 +55,14 @@ async function restoreGiftStock(giftId) {
   }
 }
 
-async function getAllOrders() {
+async function getAllOrders(role) {
   const orders = await orderRepository.findAll();
-  return orders.map(toOrderResponse);
+  return orders.map((order) =>
+    role === 'admin' ? toOrderResponse(order) : toGuestOrderResponse(order)
+  );
 }
 
-async function getOrderById(id) {
+async function getOrderById(id, role) {
   validators.validateOrderId(id);
 
   const order = await orderRepository.findById(id);
@@ -53,46 +72,53 @@ async function getOrderById(id) {
     throw error;
   }
 
-  return toOrderResponse(order);
+  return role === 'admin' ? toOrderResponse(order) : toGuestOrderResponse(order);
 }
 
 async function createOrder(orderInput) {
-  const { childName, giftId } = validators.validateOrderInput(orderInput);
+  const { childName, giftIds } = validators.validateOrderInput(orderInput);
+  const reservedGifts = [];
+  const gifts = [];
 
-  const gift = await giftRepository.findById(giftId);
-  if (!gift) {
-    const error = new Error('Gift not found');
-    error.status = 404;
-    throw error;
-  }
-
-  const reservedGift = await giftRepository.decrementStock(gift._id);
-  if (!reservedGift) {
-    const currentGift = await giftRepository.findById(gift._id);
-    if (!currentGift) {
+  for (const giftId of giftIds) {
+    const gift = await giftRepository.findById(giftId);
+    if (!gift) {
       const error = new Error('Gift not found');
       error.status = 404;
       throw error;
     }
+    gifts.push(gift);
+  }
 
-    const error = new Error('Gift is sold out');
-    error.status = 409;
-    throw error;
+  for (const gift of gifts) {
+    const reservedGift = await giftRepository.decrementStock(gift._id);
+    if (!reservedGift) {
+      for (const reservedGiftId of reservedGifts) {
+        await restoreGiftStock(reservedGiftId);
+      }
+
+      const error = new Error('Gift is sold out');
+      error.status = 409;
+      throw error;
+    }
+    reservedGifts.push(gift._id);
   }
 
   let order;
   try {
     order = await orderRepository.create({
       childName,
-      giftId: gift._id,
+      giftIds: reservedGifts,
       status: 'pending',
     });
   } catch (error) {
-    await restoreGiftStock(gift._id);
+    for (const reservedGiftId of reservedGifts) {
+      await restoreGiftStock(reservedGiftId);
+    }
     throw error;
   }
 
-  await order.populate('giftId', 'name');
+  await order.populate('giftIds', 'name');
   return toOrderResponse(order);
 }
 

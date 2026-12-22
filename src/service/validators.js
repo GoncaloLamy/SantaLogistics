@@ -43,14 +43,20 @@ function validateOrderId(id) {
 function validateOrderInput(orderInput = {}) {
   const childName =
     typeof orderInput.childName === 'string' ? orderInput.childName.trim() : '';
-  const giftId = orderInput.giftId;
+  const giftIds = orderInput.giftIds;
 
-  if (!childName || !giftId) {
-    throwValidationError('childName and giftId are required');
+  if (!childName || !Array.isArray(giftIds) || giftIds.length === 0) {
+    throwValidationError('childName and giftIds are required');
   }
-  validateGiftId(giftId);
+  if (giftIds.length > 3) {
+    throwValidationError('An order can contain at most 3 gifts');
+  }
+  giftIds.forEach(validateGiftId);
+  if (new Set(giftIds.map((id) => id.toString())).size !== giftIds.length) {
+    throwValidationError('An order cannot contain duplicate gifts');
+  }
 
-  return { childName, giftId };
+  return { childName, giftIds };
 }
 
 function validateReservationInput(orderId, elfId) {
@@ -76,8 +82,8 @@ function validateStoredOrder(order) {
     throwValidationError('Order has an invalid status', 500);
   }
 
-  if (!order.giftId) {
-    throwValidationError('Gift not found for order', 404);
+  if (!order.giftIds || order.giftIds.length === 0) {
+    throwValidationError('Gifts not found for order', 404);
   }
 }
 

@@ -44,18 +44,22 @@ async function seedGifts() {
     await Gift.deleteMany({});
     const seededGifts = await Gift.insertMany(gifts);
     const orders = [
-      { childName: 'Emma', giftId: seededGifts[0]._id, status: 'pending' },
-      { childName: 'Oliver', giftId: seededGifts[1]._id, status: 'pending' },
-      { childName: 'Lucas', giftId: seededGifts[2]._id, status: 'pending' },
+      {
+        childName: 'Emma',
+        giftIds: [seededGifts[0]._id, seededGifts[1]._id, seededGifts[2]._id],
+        status: 'pending',
+      },
+      { childName: 'Oliver', giftIds: [seededGifts[1]._id], status: 'pending' },
+      { childName: 'Lucas', giftIds: [seededGifts[2]._id], status: 'pending' },
     ];
     await Order.deleteMany({});
     await Order.insertMany(orders);
     const stockUpdates = await Promise.all(
-      orders.map(({ giftId }) =>
-        Gift.updateOne(
+      orders.flatMap(({ giftIds }) =>
+        giftIds.map((giftId) => Gift.updateOne(
           { _id: giftId, availableStock: { $gt: 0 } },
           { $inc: { availableStock: -1 } }
-        )
+        ))
       )
     );
     if (stockUpdates.some((result) => result.modifiedCount !== 1)) {

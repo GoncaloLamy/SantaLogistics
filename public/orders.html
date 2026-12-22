@@ -12,10 +12,11 @@
         <a href="/">Home</a>
         <a href="/gifts">Gifts</a>
         <a href="/reservations">Reservations</a>
+        <button class="logout-button" type="button" data-logout>Log out</button>
       </nav>
       <h1>Orders</h1>
 
-      <section>
+      <section id="create-order-section">
         <h2>Create an order</h2>
         <form id="order-form">
           <label for="child-name">Child name</label>
@@ -47,6 +48,7 @@
         </section>
       </section>
     </main>
+    <script src="/session.js"></script>
     <script src="/orders.js"></script>
   </body>
 </html>

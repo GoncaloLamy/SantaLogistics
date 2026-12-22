@@ -12,30 +12,32 @@
         <a href="/">Home</a>
         <a href="/orders">Orders</a>
         <a href="/reservations">Reservations</a>
+        <button class="logout-button" type="button" data-logout>Log out</button>
       </nav>
       <h1>Gifts</h1>
-      <h2>Create a gift</h2>
+      <section id="create-gift-section">
+        <h2>Create a gift</h2>
+        <form id="gift-form">
+          <label for="name">Name</label>
+          <input id="name" name="name" type="text" required>
 
-      <form id="gift-form">
-        <label for="name">Name</label>
-        <input id="name" name="name" type="text" required>
+          <label for="type">Type</label>
+          <input id="type" name="type" type="text" required>
 
-        <label for="type">Type</label>
-        <input id="type" name="type" type="text" required>
+          <label for="availableStock">Available stock</label>
+          <input
+            id="availableStock"
+            name="availableStock"
+            type="number"
+            min="0"
+            step="1"
+            required
+          >
 
-        <label for="availableStock">Available stock</label>
-        <input
-          id="availableStock"
-          name="availableStock"
-          type="number"
-          min="0"
-          step="1"
-          required
-        >
-
-        <button type="submit">create</button>
-        <p id="form-message" role="status" aria-live="polite"></p>
-      </form>
+          <button type="submit">create</button>
+          <p id="form-message" role="status" aria-live="polite"></p>
+        </form>
+      </section>
 
       <section>
         <h2>Gifts</h2>
@@ -43,6 +45,7 @@
       </section>
     </main>
 
+    <script src="/session.js"></script>
     <script src="/app.js"></script>
   </body>
 </html>

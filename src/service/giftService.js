@@ -1,8 +1,15 @@
 const giftRepository = require('../repository/giftRepository');
 const validators = require('./validators');
 
-function getAllGifts() {
-  return giftRepository.findAll();
+async function getAllGifts() {
+  const gifts = await giftRepository.findAll();
+
+  return gifts.map((gift) => ({
+    id: gift._id ? gift._id.toString() : gift.id,
+    name: gift.name,
+    type: gift.type,
+    availableStock: gift.availableStock,
+  }));
 }
 
 async function getGiftById(id) {

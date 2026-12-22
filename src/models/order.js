@@ -7,10 +7,25 @@ const orderSchema = new mongoose.Schema(
       required: true,
       trim: true,
     },
-    giftId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'Gift',
+    giftIds: {
+      type: [{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Gift',
+      }],
       required: true,
+      validate: {
+        validator(value) {
+          if (!value || value.length === 0) {
+            return false;
+          }
+          if (value.length > 3) {
+            return false;
+          }
+          const uniqueIds = new Set(value.map((id) => id.toString()));
+          return uniqueIds.size === value.length;
+        },
+        message: 'An order can contain at most 3 unique gifts',
+      },
     },
     assignedTo: {
       type: mongoose.Schema.Types.ObjectId,

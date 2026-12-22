@@ -1,7 +1,7 @@
 const Order = require('../models/order');
 
 function populateOrder(query) {
-  return query.populate('giftId', 'name').populate('assignedTo', 'name');
+  return query.populate('giftIds', 'name').populate('assignedTo', 'name');
 }
 
 function findAll() {

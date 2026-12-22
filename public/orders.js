@@ -1,4 +1,12 @@
 const orderForm = document.getElementById('order-form');
+const role = sessionStorage.getItem('santaRole');
+const pin = sessionStorage.getItem('santaPin');
+
+if (!role || !pin) {
+  window.location.replace('/');
+}
+
+document.getElementById('create-order-section').hidden = role !== 'admin';
 const giftSelect = document.getElementById('gift-id');
 const orderMessage = document.getElementById('order-message');
 const orderColumns = {
@@ -16,7 +24,9 @@ function setMessage(message, type = '') {
 }
 
 async function requestJson(url, options) {
-  const response = await fetch(url, options);
+  const headers = { ...(options && options.headers ? options.headers : {}) };
+  headers['x-pin'] = sessionStorage.getItem('santaPin') || '';
+  const response = await fetch(url, { ...options, headers });
   const result = await response.json();
 
   if (!response.ok) {
@@ -39,11 +49,14 @@ function renderGiftOptions() {
   addOption(giftSelect, '', 'Select a gift');
 
   for (const gift of gifts) {
+    const stockLabel = role === 'admin' && gift.availableStock !== undefined
+      ? ` (stock: ${gift.availableStock})`
+      : '';
     addOption(
       giftSelect,
       gift.id,
-      `${gift.name} (stock: ${gift.availableStock})`,
-      gift.availableStock < 1
+      `${gift.name}${stockLabel}`,
+      role === 'admin' && gift.availableStock < 1
     );
   }
 }
@@ -60,13 +73,13 @@ function createOrderCard(order) {
   gift.textContent = `Gift: ${order.gift.name}`;
   card.append(gift);
 
-  if (order.status === 'pending') {
+  if (role === 'admin' && order.status === 'pending') {
     const reserveButton = document.createElement('a');
     reserveButton.className = 'button-link';
     reserveButton.textContent = 'Reserve';
     reserveButton.href = `/reservations?orderId=${encodeURIComponent(order.id)}`;
     card.append(reserveButton);
-  } else if (order.status === 'reserved') {
+  } else if (role === 'admin' && order.status === 'reserved') {
     const elf = document.createElement('p');
     elf.textContent = `Reserved by: ${order.elf ? order.elf.name : 'Unknown elf'}`;
     card.append(elf);
@@ -136,7 +149,7 @@ async function createOrder(event) {
 async function packOrder(orderId) {
   setMessage();
   try {
-    await requestJson(`/api/orders/${encodeURIComponent(orderId)}/status`, {
+    await requestJson(`/api/orders/${encodeURIComponent(orderId)}/pack`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ status: 'packed' }),

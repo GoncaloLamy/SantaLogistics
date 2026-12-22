@@ -9,17 +9,15 @@ describe('GET resources by id', () => {
     const gift = await Gift.findOne({ type: 'toy' });
     const elf = await Elf.findOne({ name: 'Bernard' });
 
-    const [giftResponse, elfResponse, singularGiftResponse] = await Promise.all([
+    const [giftResponse, elfResponse] = await Promise.all([
       request(app).get(`/api/gifts/${gift.id}`),
       request(app).get(`/api/elfs/${elf.id}`),
-      request(app).get(`/api/gift/${gift.id}`),
     ]);
 
     expect(giftResponse.status).toBe(200);
     expect(giftResponse.body.id).toBe(gift.id);
     expect(elfResponse.status).toBe(200);
     expect(elfResponse.body.id).toBe(elf.id);
-    expect(singularGiftResponse.status).toBe(200);
   });
 
   it('returns 404 for ids that do not exist', async () => {

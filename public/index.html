@@ -9,12 +9,37 @@
   <body>
     <main class="container">
       <h1>Santa Logistics</h1>
-      <p>Choose an area to manage Santa Logistics.</p>
-      <nav class="home-navigation" aria-label="Main navigation">
-        <a class="primary-link" href="/orders">Orders</a>
-        <a class="primary-link" href="/gifts">Gifts</a>
-        <a class="primary-link" href="/reservations">Reservations</a>
-      </nav>
+
+      <section id="login-section" aria-label="Login keypad">
+        <h2>Enter 4-digit PIN</h2>
+        <div id="keypad" class="keypad" aria-label="PIN keypad">
+          <button type="button" data-digit="1">1</button>
+          <button type="button" data-digit="2">2</button>
+          <button type="button" data-digit="3">3</button>
+          <button type="button" data-digit="4">4</button>
+          <button type="button" data-digit="5">5</button>
+          <button type="button" data-digit="6">6</button>
+          <button type="button" data-digit="7">7</button>
+          <button type="button" data-digit="8">8</button>
+          <button type="button" data-digit="9">9</button>
+          <button type="button" id="clear-pin">Clear</button>
+          <button type="button" data-digit="0">0</button>
+        </div>
+        <p id="pin-display" aria-label="Entered PIN"></p>
+        <p id="login-message" role="status" aria-live="polite"></p>
+      </section>
+
+      <section id="app-view" aria-label="Main navigation" hidden>
+        <p id="role-message"></p>
+        <nav class="home-navigation">
+          <a class="primary-link" href="/gifts">Gifts</a>
+          <a class="primary-link" href="/orders">Orders</a>
+          <a class="primary-link" href="/reservations">Reservations</a>
+          <button class="primary-link logout-button" type="button" data-logout>Log out</button>
+        </nav>
+      </section>
     </main>
+    <script src="/session.js"></script>
+    <script src="/index.js"></script>
   </body>
 </html>

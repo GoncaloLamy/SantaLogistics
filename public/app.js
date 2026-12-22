@@ -1,6 +1,15 @@
 const giftForm = document.getElementById('gift-form');
 const giftList = document.getElementById('gift-list');
 const formMessage = document.getElementById('form-message');
+const role = sessionStorage.getItem('santaRole');
+const pin = sessionStorage.getItem('santaPin');
+
+if (!role || !pin) {
+  window.location.replace('/');
+}
+
+const createGiftSection = document.getElementById('create-gift-section');
+createGiftSection.hidden = role !== 'admin';
 
 if (!giftForm || !giftList || !formMessage) {
   throw new Error('Gift page elements are missing');
@@ -13,7 +22,9 @@ function setMessage(message, type) {
 
 async function loadGifts() {
   try {
-    const response = await fetch('/api/gifts');
+    const response = await fetch('/api/gifts', {
+      headers: { 'x-pin': pin || '' },
+    });
     const gifts = await response.json();
 
     if (!response.ok) {
@@ -25,16 +36,15 @@ async function loadGifts() {
 
     giftList.replaceChildren();
     for (const gift of gifts) {
-      if (gift.availableStock <= 0) {
-        continue;
-      }
-
       const item = document.createElement('li');
       const name = document.createElement('strong');
       name.textContent = gift.name;
 
       const details = document.createElement('span');
       details.textContent = ` - ${gift.type} - Stock: ${gift.availableStock}`;
+      if (gift.availableStock === 0) {
+        details.textContent += ' - Out of stock';
+      }
 
       item.append(name, details);
       giftList.append(item);
@@ -60,6 +70,7 @@ async function createGift(event) {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'x-pin': sessionStorage.getItem('santaPin') || '',
       },
       body: JSON.stringify(gift),
     });
